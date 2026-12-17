@@ -1,0 +1,14 @@
+%% NexusDrive - ETL prototype (separate repo). From its README only: NOT run here, NOT connected to the serving path.
+flowchart LR
+  minio[("MinIO / S3-compatible<br/>delivery + weather files")]:::ext
+  subgraph AF["Apache Airflow (Docker Compose)"]
+    tg["Per-city TaskGroups<br/>parallel enrichment<br/>(PythonOperator)"]
+    comb["Combine + align with<br/>Amazon delivery data (pandas)"]
+  end
+  pg[("PostgreSQL<br/>aligned dataset")]:::store
+  minio --> tg --> comb --> pg
+  note["Not wired to the model service:<br/>training reads CSVs from extracted_data/"]:::note
+  pg -.-> note
+  classDef ext fill:#ecede8,stroke:#5b655f,color:#17201b
+  classDef store fill:#fff4c2,stroke:#b8920a,color:#17201b
+  classDef note fill:#fff,stroke:#d9480f,stroke-dasharray:4 3,color:#17201b

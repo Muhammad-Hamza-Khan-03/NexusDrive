@@ -1,0 +1,21 @@
+%% NexusDrive - offline training pipeline (code read; model files and metadata verified, full retraining NOT re-run).
+flowchart LR
+  lade[("LaDe delivery data<br/>5 Chinese cities:<br/>Yantai, Chongqing, Hangzhou,<br/>Jilin, Shanghai")]:::ext
+  wxcsv[("Weather CSVs per city")]:::ext
+  ext1["DataExtraction + ingest<br/>join delivery with weather"]
+  lab["Label generators<br/>weather: rule-based<br/>traffic: time-of-day proxy"]
+  fe["Transformation, feature engineering,<br/>outlier removal"]
+  subgraph TRAIN["ModelingPipeline"]
+    cand["Candidates: XGBoost, LightGBM<br/>(regression and classification)"]
+    best["Best model per task<br/>(LightGBM won both)"]
+  end
+  mlf[("MLflow tracking<br/>file:./mlruns<br/>params, metrics, artifacts")]:::store
+  pkl[("models/*.pkl<br/>+ model_metadata.json<br/>8 Sep 2025")]:::store
+  api["Inference API<br/>(see runtime diagram)"]:::api
+  lade --> ext1
+  wxcsv --> ext1 --> lab --> fe --> cand --> best
+  best --> mlf
+  best --> pkl --> api
+  classDef ext fill:#ecede8,stroke:#5b655f,color:#17201b
+  classDef store fill:#fff4c2,stroke:#b8920a,color:#17201b
+  classDef api fill:#d9efe3,stroke:#0f5b3c,color:#17201b

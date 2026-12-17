@@ -1,0 +1,33 @@
+%% NexusDrive - runtime (serving) architecture. Verified by running it locally on 2026-12-18.
+flowchart LR
+  user([Dispatcher / viewer<br/>browser]):::actor
+  subgraph FE["Dashboard - React 19 + Vite + Tailwind"]
+    ui["Single-page dashboard<br/>route, traffic, area type"]
+    wx["Weather label builder<br/>(mirrors training rules)"]
+  end
+  meteo[("Open-Meteo API<br/>live weather, no key")]:::ext
+  osm[("OpenStreetMap<br/>map embed")]:::ext
+  subgraph API["Inference API - FastAPI (Python 3.11)"]
+    health["GET /health"]
+    predict["POST /predict<br/>pydantic validation"]
+    pipe["InferencePipeline<br/>joblib-loaded"]
+  end
+  redis[("Redis<br/>key = SHA-256 of payload<br/>TTL 300 s")]:::store
+  subgraph MODELS["Saved model files (models/*.pkl)"]
+    reg["Preprocessor + LightGBM regressor<br/>ETA"]
+    clf["Preprocessor + LightGBM classifier<br/>delay flag 0/1"]
+  end
+  user --> ui
+  ui -- "browser calls directly" --> meteo
+  ui --> osm
+  meteo --> wx --> ui
+  ui -- "JSON payload" --> predict
+  ui -- "status chip, every 30 s" --> health
+  predict -- "lookup / store" --> redis
+  predict -- "cache miss" --> pipe
+  pipe --> reg
+  pipe --> clf
+  predict -- "ETA + delay flag" --> ui
+  classDef ext fill:#ecede8,stroke:#5b655f,color:#17201b
+  classDef store fill:#fff4c2,stroke:#b8920a,color:#17201b
+  classDef actor fill:#17201b,stroke:#17201b,color:#fff

@@ -23,12 +23,50 @@ These are saved experiment results, not a new benchmark or production guarantee.
 
 [Portfolio case study](https://muhammadhamzakhan.vercel.app/projects/nexusdrive/) · [LinkedIn](https://www.linkedin.com/in/muhammadhamzakhan/)
 
+## Demo
+
+[![NexusDrive demo: pick a route, get an ETA and a delay flag](docs/media/nexusdrive-demo-preview.gif)](docs/media/nexusdrive-demo.mp4)
+
+*20-second walkthrough of the running dashboard (click for the full-quality MP4). Illustrative Lahore neighbourhood routes; see [Scope and limits](#scope-and-limits).*
+
+The dashboard lives in [NexusDrive-Web-frontend](https://github.com/Muhammad-Hamza-Khan-03/NexusDrive-Web-frontend) (redesign on branch `showcase/ui-redesign`). It calls this service's `POST /predict`.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Dashboard with a predicted ETA of 4.02 and a Delay likely badge for a Gulberg to Johar Town route](docs/media/nexusdrive-eta-prediction-dashboard.png) | ![Dashboard with a predicted ETA of 1.48 and an On track badge for a short Garden Town to Gulberg route](docs/media/nexusdrive-on-track-short-route.png) |
+| A longer route: ETA and **Delay likely** | A short hop: ETA and **On track** |
+| ![Conditions section with traffic, area type, live weather from Open-Meteo and a map](docs/media/nexusdrive-conditions-live-weather-route-map.png) | ![Model section with recorded MAE, RMSE, R2, accuracy and ROC AUC](docs/media/nexusdrive-delay-risk-model-metrics.png) |
+| Conditions, live weather and route map | Recorded evaluation of the saved models |
+| ![Modal explaining how a prediction is made, including labels and scope](docs/media/nexusdrive-how-a-prediction-is-made.png) | <img src="docs/media/nexusdrive-mobile-prediction.png" alt="Mobile layout of the dashboard" width="220"> |
+| How a prediction is made | Mobile layout |
+
+## Architecture
+
+![Runtime architecture: dashboard, FastAPI, Redis cache and two LightGBM pipelines](docs/architecture/runtime.png)
+
+Runtime, training, data-platform and business views, with editable Mermaid sources, are in [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md).
+
+## Scope and limits
+
+NexusDrive is a prototype, not a production service. Read these before relying on its numbers:
+
+- **Training data:** the models were trained on [LaDe](https://huggingface.co/datasets/Cainiao-AI/LaDe) last-mile delivery data for five **Chinese** cities. The Lahore routes in the demo are illustrative; the model has never seen Pakistani data.
+- **Range:** ETA rises with distance up to roughly 10 km and then flattens (about 4.8) with the delay flag on, so only short urban routes (about 25 km or less) are meaningful.
+- **Traffic:** in the training data, "traffic" is a time-of-day proxy (night, midday, morning rush, evening rush), not measured congestion, and it changes the ETA very little. Distance dominates.
+- **Units and evaluation:** ETA units, the evaluation split and a baseline were not recorded (see the metrics table above); R2 is 0.45.
+- **Cache:** the Redis key includes `order_id`, so only identical requests hit it.
+- **Not included:** authentication, rate limiting, monitoring, drift checks. The Airflow ETL is a separate prototype repository and is not connected to this service.
+
+---
+
 ## 🧠 Project Overview
 
 **Core Features:**
 - Predict delivery ETA using regression models.
-- Classify delivery delay risk with logistic models.
-- Cache repeated inferences using Redis.
+- Classify delivery delay risk with a LightGBM classifier (binary: on track / delay likely).
+- Cache repeated inferences using Redis (5-minute TTL, keyed on the full request payload).
 - Track and compare model performance with MLflow.
 - Containerized for seamless deployment (FastAPI + Redis).
 - Includes repository tests for inference and training behavior.
