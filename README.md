@@ -250,6 +250,10 @@ NexusDrive/
 
 ---
 
+## Model serving
+
+This model inference API provides FastAPI model serving at `/predict`. Pydantic validates requests, Redis caches repeated predictions, and Docker Compose allows containerized model serving for local testing. Training and evaluation are separate from serving and use MLflow for experiment tracking. This is not a managed production endpoint.
+
 ## 🧾 Example Endpoints
 
 | Method | Endpoint          | Description                      |
