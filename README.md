@@ -20,7 +20,7 @@ The repository's [model_metadata.json](./model_metadata.json) records training o
 
 These are saved experiment results, not a new benchmark or production guarantee. The metadata does not record error units, the evaluation split, or a baseline. Read the training pipeline alongside the artifact before interpreting the results.
 
-[Portfolio case study](https://hamza-khan-portfolio.hamzakhan102003.chatgpt.site/projects/nexusdrive/) · [LinkedIn](https://www.linkedin.com/in/muhammadhamzakhan/)
+[Portfolio case study](https://muhammadhamzakhan.vercel.app/projects/nexusdrive/) · [LinkedIn](https://www.linkedin.com/in/muhammadhamzakhan/)
 
 ## 🧠 Project Overview
 
