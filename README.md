@@ -29,7 +29,7 @@ These are saved experiment results, not a new benchmark or production guarantee.
 
 *20-second walkthrough of the running dashboard (click for the full-quality MP4). Illustrative Lahore neighbourhood routes; see [Scope and limits](#scope-and-limits).*
 
-The dashboard lives in [NexusDrive-Web-frontend](https://github.com/Muhammad-Hamza-Khan-03/NexusDrive-Web-frontend) (redesign on branch `showcase/ui-redesign`). It calls this service's `POST /predict`.
+The dashboard lives in [NexusDrive-Web-frontend](https://github.com/Muhammad-Hamza-Khan-03/NexusDrive-Web-frontend) (redesigned single-page dashboard, now on `main`). It calls this service's `POST /predict`.
 
 ## Screenshots
 
