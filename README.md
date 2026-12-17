@@ -1,8 +1,9 @@
 # 🚚 NexusDrive
-### Real-Time Delivery ETA Prediction and Delay Risk Analytics
+### Delivery ETA regression and delay-risk classification
 
-NexusDrive is a **machine learning–driven analytics system** that predicts **delivery Estimated Time of Arrival (ETA)** and classifies **delay risk** in real time.  
-It integrates weather, traffic, and logistics data, using an optimized ML pipeline served via a **FastAPI + Dockerized microservice**, with **Redis caching** for fast inference and **MLflow** for experiment tracking.
+A FastAPI prototype for delivery ETA regression and delay-risk classification, with Pydantic request validation, Redis inference caching, Docker Compose and local MLflow tracking.
+
+The training scripts assemble delivery and weather data, derive features, handle outliers using the interquartile range, and compare tree-based regression and classification models, including XGBoost and LightGBM. Artifacts feed a `POST /predict` endpoint that returns ETA and delay risk. `GET /health` confirms that the server responds; it does not check model readiness.
 
 ---
 
@@ -25,12 +26,12 @@ These are saved experiment results, not a new benchmark or production guarantee.
 ## 🧠 Project Overview
 
 **Core Features:**
-- Predict real-time delivery ETA using regression models.
+- Predict delivery ETA using regression models.
 - Classify delivery delay risk with logistic models.
 - Cache repeated inferences using Redis.
 - Track and compare model performance with MLflow.
 - Containerized for seamless deployment (FastAPI + Redis).
-- Includes full testing suite for inference and training validation.
+- Includes repository tests for inference and training behavior.
 
 ---
 
@@ -253,9 +254,8 @@ NexusDrive/
 
 | Method | Endpoint          | Description                      |
 | ------ | ----------------- | -------------------------------- |
-| `POST` | `/predict_eta`    | Predicts estimated delivery time |
-| `POST` | `/classify_delay` | Predicts delay risk category     |
-| `GET`  | `/health`         | Returns API health status        |
+| `POST` | `/predict` | Returns ETA and delay risk in one response |
+| `GET`  | `/health`         | Reports basic server health        |
 
 ---
 
